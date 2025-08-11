@@ -1,0 +1,1 @@
+import mongoose from 'mongoose';const schema=new mongoose.Schema({employee:{type:mongoose.Schema.Types.ObjectId,ref:'Employee',required:true},shift:{type:mongoose.Schema.Types.ObjectId,ref:'Shift',required:true},date:{type:Date,required:true}},{timestamps:true});schema.index({employee:1,date:1},{unique:true});export default mongoose.model('Assignment', schema);

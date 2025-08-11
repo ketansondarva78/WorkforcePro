@@ -1,0 +1,1 @@
+import { Router } from 'express';import {auth} from '../../middlewares/auth.js';import * as c from '../../controllers/leave.controller.js';const r=Router();r.get('/',auth(['admin','manager']),c.list);r.post('/',auth(['admin','manager','employee']),c.requestLeave);r.patch('/:id/decision',auth(['admin','manager']),c.approve);export default r;

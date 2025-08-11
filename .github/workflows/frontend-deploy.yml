@@ -1,0 +1,25 @@
+name: Frontend Deploy (S3 + CloudFront)
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'frontend/**', '.github/workflows/frontend-deploy.yml' ]
+  workflow_dispatch:
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  S3_BUCKET: ${{ secrets.FRONTEND_S3_BUCKET }}
+  CF_DIST_ID: ${{ secrets.CF_DISTRIBUTION_ID }}
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - run: npm run build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}, aws-region: ${{ env.AWS_REGION }} }
+      - run: aws s3 sync ./dist s3://$S3_BUCKET --delete
+      - run: aws cloudfront create-invalidation --distribution-id $CF_DIST_ID --paths "/*"

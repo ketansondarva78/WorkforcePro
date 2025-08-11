@@ -1,0 +1,6 @@
+import jwt from 'jsonwebtoken';import httpStatus from 'http-status';import User from '../models/user.model.js';
+const gen=(u)=>({ accessToken: jwt.sign({sub:u._id,role:u.role},process.env.JWT_ACCESS_SECRET,{expiresIn:process.env.JWT_ACCESS_EXPIRES||'15m'}),
+                  refreshToken: jwt.sign({sub:u._id},process.env.JWT_REFRESH_SECRET,{expiresIn:process.env.JWT_REFRESH_EXPIRES||'7d'})});
+export const register=async(req,res,next)=>{try{const u=await User.create(req.body);const t=gen(u);res.status(201).json({user:{id:u._id,email:u.email,name:u.name,role:u.role},...t})}catch(e){next(e)}};
+export const login=async(req,res,next)=>{try{const {email,password}=req.body;const u=await User.findOne({email});if(!u||!(await u.comparePassword(password))){const e=new Error('Invalid credentials');e.statusCode=httpStatus.UNAUTHORIZED;throw e;}const t=gen(u);res.json({user:{id:u._id,email:u.email,name:u.name,role:u.role},...t})}catch(e){next(e)}};
+export const refresh=async(req,res,next)=>{try{const {token}=req.body;const p=jwt.verify(token,process.env.JWT_REFRESH_SECRET);const u=await User.findById(p.sub);if(!u){const e=new Error('Invalid token');e.statusCode=httpStatus.UNAUTHORIZED;throw e;}res.json(gen(u))}catch(e){next(e)}};

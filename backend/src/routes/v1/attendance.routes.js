@@ -1,0 +1,1 @@
+import { Router } from 'express';import {auth} from '../../middlewares/auth.js';import * as c from '../../controllers/attendance.controller.js';const r=Router();r.get('/',auth(['admin','manager']),c.list);r.post('/punch-in',auth(['admin','manager','employee']),c.punchIn);r.post('/punch-out',auth(['admin','manager','employee']),c.punchOut);export default r;

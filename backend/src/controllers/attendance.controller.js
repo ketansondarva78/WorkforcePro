@@ -1,0 +1,4 @@
+import Attendance from '../models/attendance.model.js';
+export const punchIn=async(req,res,next)=>{try{const {employee,location}=req.body;const d=new Date();d.setHours(0,0,0,0);const a=await Attendance.findOneAndUpdate({employee,date:d},{$setOnInsert:{date:d},punchIn:new Date(),location},{upsert:true,new:true});res.status(201).json(a)}catch(e){next(e)}};
+export const punchOut=async(req,res,next)=>{try{const {employee}=req.body;const d=new Date();d.setHours(0,0,0,0);const a=await Attendance.findOneAndUpdate({employee,date:d},{punchOut:new Date()},{new:true});res.json(a)}catch(e){next(e)}};
+export const list=async(req,res,next)=>{try{const {employee,from,to}=req.query;const q={};if(employee)q.employee=employee;if(from&&to)q.date={$gte:new Date(from),$lte:new Date(to)};res.json(await Attendance.find(q))}catch(e){next(e)}};

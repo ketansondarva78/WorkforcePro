@@ -1,0 +1,2 @@
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+export async function api(path, options={}){const t=localStorage.getItem('accessToken');const h=new Headers(options.headers||{});h.set('Content-Type','application/json');if(t)h.set('Authorization',`Bearer ${t}`);const r=await fetch(`${API_BASE}${path}`,{...options,headers:h});if(!r.ok){throw new Error(await r.text()||r.statusText)}const ct=r.headers.get('content-type')||'';return ct.includes('application/json')?r.json():r.text();}

@@ -1,0 +1,1 @@
+import { Router } from 'express';import * as c from '../../controllers/auth.controller.js';const r=Router();r.post('/register',c.register);r.post('/login',c.login);r.post('/refresh',c.refresh);export default r;
